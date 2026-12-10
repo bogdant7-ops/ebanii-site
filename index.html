@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Николаевич младший — визитка</title>
+  <style>
+    :root {
+      --bg-base: #06070c;
+      --text-main: #eef0f5;
+      --text-muted: #9fa6b5;
+      --text-dim: #6f7686;
+      --accent-orange: rgba(218, 132, 68, 0.16);
+      --accent-violet: rgba(116, 86, 192, 0.16);
+      --accent-blue: rgba(74, 134, 218, 0.15);
+      --accent-silver: rgba(195, 206, 224, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow-x: hidden;
+    }
+
+    /* Более реалистичный глубокий космический фон */
+    .space-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 52% at 24% 30%, var(--accent-violet), transparent 62%),
+        radial-gradient(ellipse 62% 46% at 78% 25%, var(--accent-orange), transparent 60%),
+        radial-gradient(ellipse 74% 56% at 54% 78%, var(--accent-blue), transparent 64%),
+        radial-gradient(circle at 38% 58%, var(--accent-silver), transparent 52%),
+        linear-gradient(160deg, #05060a 0%, #090c14 48%, #05060a 100%);
+      animation: nebulaShift 32s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.2px 1.2px at 8% 14%, rgba(235, 242, 255, 0.65), transparent),
+        radial-gradient(0.9px 0.9px at 19% 42%, rgba(210, 224, 248, 0.42), transparent),
+        radial-gradient(1.4px 1.4px at 31% 76%, rgba(248, 222, 196, 0.52), transparent),
+        radial-gradient(0.9px 0.9px at 44% 19%, rgba(235, 240, 250, 0.46), transparent),
+        radial-gradient(1.1px 1.1px at 57% 61%, rgba(202, 192, 240, 0.48), transparent),
+        radial-gradient(0.8px 0.8px at 68% 31%, rgba(230, 238, 250, 0.4), transparent),
+        radial-gradient(1.3px 1.3px at 81% 69%, rgba(188, 218, 248, 0.56), transparent),
+        radial-gradient(0.9px 0.9px at 91% 22%, rgba(235, 240, 250, 0.44), transparent),
+        radial-gradient(1px 1px at 14% 85%, rgba(225, 234, 248, 0.36), transparent),
+        radial-gradient(0.9px 0.9px at 74% 88%, rgba(225, 234, 248, 0.36), transparent),
+        radial-gradient(0.7px 0.7px at 26% 24%, rgba(255, 255, 255, 0.32), transparent),
+        radial-gradient(0.7px 0.7px at 63% 47%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(0.7px 0.7px at 86% 49%, rgba(255, 255, 255, 0.3), transparent);
+      background-size: 520px 520px;
+      opacity: 0.32;
+      animation: starsDrift 52s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .running .space-layer,
+    .running .stars-layer {
+      animation-play-state: running;
+    }
+
+    @keyframes nebulaShift {
+      0% {
+        transform: scale(1) translate3d(0, 0, 0);
+        filter: hue-rotate(0deg);
+      }
+      50% {
+        transform: scale(1.05) translate3d(-1.5%, 1.2%, 0);
+        filter: hue-rotate(7deg);
+      }
+      100% {
+        transform: scale(1.02) translate3d(1.4%, -1.2%, 0);
+        filter: hue-rotate(-6deg);
+      }
+    }
+
+    @keyframes starsDrift {
+      0% {
+        background-position: 0px 0px;
+      }
+      100% {
+        background-position: 520px 260px;
+      }
+    }
+
+    /* Слой комет поверх всего */
+    .comets-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .comet {
+      position: absolute;
+      width: 175px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(170, 205, 255, 0.26) 45%,
+        rgba(255, 224, 188, 0.8) 85%,
+        rgba(255, 255, 255, 0.96) 100%
+      );
+      box-shadow:
+        0 0 10px rgba(150, 195, 255, 0.5),
+        0 0 20px rgba(235, 155, 95, 0.24);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(var(--angle, 30deg));
+      will-change: transform, opacity;
+    }
+
+    .comet::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: #ffffff;
+      box-shadow: 0 0 11px 2.5px rgba(205, 228, 255, 0.82);
+    }
+
+    @keyframes cometAcrossScreen {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(var(--angle, 30deg));
+      }
+      8% {
+        opacity: 0.94;
+      }
+      91% {
+        opacity: 0.9;
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--dx, 140vw), var(--dy, 85vh), 0) rotate(var(--angle, 30deg));
+      }
+    }
+
+    /* Основной слой контента */
+    .page {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 32px;
+    }
+
+    /* Основная сетка */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.15fr) minmax(220px, 1fr);
+      align-items: center;
+      gap: 36px;
+      width: 100%;
+      max-width: 1240px;
+      margin: auto;
+      padding: 24px 0;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .side-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d9a479;
+      margin-bottom: 4px;
+    }
+
+    .side-col.right .side-title {
+      color: #b7a2eb;
+    }
+
+    .typed-block {
+      min-height: 84px;
+      white-space: pre-line;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background: rgba(238, 240, 245, 0.78);
+      animation: blinkCursor 1.05s steps(1, end) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Центральный блок: сдвинут чуть влево и вверх */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translate3d(-30px, -36px, 0);
+      transition: transform 0.25s ease;
+    }
+
+    .avatar-ring {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(
+        135deg,
+        rgba(240, 152, 86, 0.75),
+        rgba(146, 108, 230, 0.7),
+        rgba(195, 210, 235, 0.55)
+      );
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .avatar-circle {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 35% 25%, #1d2130 0%, #0d0f17 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .avatar-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-circle.has-photo .avatar-photo {
+      display: block;
+    }
+
+    .avatar-circle.has-photo .avatar-initials,
+    .avatar-circle.has-photo .avatar-sub {
+      display: none;
+    }
+
+    .avatar-initials {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #f4f6fa;
+    }
+
+    .avatar-sub {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .profile-role {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .typed-link-row {
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-main);
+    }
+
+    .typed-link-row a,
+    .typed-link-row button.inline-copy {
+      color: var(--text-main);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(238, 240, 245, 0.36);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .typed-link-row a:hover,
+    .typed-link-row button.inline-copy:hover {
+      color: #ffffff;
+      text-decoration-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .copy-feedback {
+      font-size: 11px;
+      color: #b7a2eb;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .center-col {
+        order: -1;
+        transform: translate3d(-10px, -14px, 0);
+      }
+
+      .side-col {
+        max-width: 540px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="space-layer" aria-hidden="true"></div>
+  <div class="stars-layer" aria-hidden="true"></div>
+  <div class="comets-overlay" id="cometsOverlay" aria-hidden="true"></div>
+
+  <div class="page">
+    <main class="main-grid">
+      <section class="side-col left" aria-label="Чем занимаюсь">
+        <div class="side-title">Чем занимаюсь</div>
+        <div class="typed-block" id="leftBlock1"></div>
+        <div class="typed-block" id="leftBlock2"></div>
+      </section>
+
+      <section class="center-col" aria-label="Профиль и ссылки">
+        <div class="avatar-ring">
+          <div class="avatar-circle" id="avatarCircle">
+            <!-- Положи файл avatar.jpg рядом с index.html (или поменяй имя в AVATAR_SRC) -->
+            <img class="avatar-photo" id="avatarPhoto" alt="Аватар" />
+            <div class="avatar-initials">НМ</div>
+            <div class="avatar-sub">WEB &amp; BOTS</div>
+          </div>
+        </div>
+
+        <h1 class="profile-name">Николаевич младший</h1>
+        <p class="profile-role">сайты-визитки · веб-интерфейсы · боты</p>
+
+        <div class="links-list" id="linksContainer"></div>
+        <div class="copy-feedback" id="copyFeedback"></div>
+      </section>
+
+      <section class="side-col right" aria-label="Как собираю проекты">
+        <div class="side-title">Как собираю проекты</div>
+        <div class="typed-block" id="rightBlock1"></div>
+        <div class="typed-block" id="rightBlock2"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      спокойная космическая палитра · живой набор текста · один файл
+    </footer>
+  </div>
+
+  <script>
+    // Положи фото в ту же папку, где index.html, и назови avatar.jpg (или впиши своё имя файла)
+    const AVATAR_SRC = "./avatar.jpg";
+
+    const LEFT_BLOCKS = [
+      "собираю сайты-визитки,\nаккуратные лендинги\nи каталоги без лишнего шума.",
+      "подключаю формы заявок,\nпересчёт бюджетов и связку\nс telegram-ботами под ключ."
+    ];
+
+    const RIGHT_BLOCKS = [
+      "не делаю тяжёлых коробок\nи вырвиглазного неона —\nтолько чистая композиция\nи понятная логика.",
+      "работаю бережно: от идеи\nи первого макета до запуска."
+    ];
+
+    const LINKS_DATA = [
+      {
+        prefix: "> ",
+        text: "tg://@oazped (связаться лично)",
+        href: "https://t.me/oazped",
+        copyText: "@oazped"
+      },
+      {
+        prefix: "> ",
+        text: "bot://@n1kolaevich_bot (каталог решений)",
+        href: "https://t.me/n1kolaevich_bot",
+        copyText: "@n1kolaevich_bot"
+      },
+      {
+        prefix: "> ",
+        text: "doc://скопировать контакт для заявки",
+        href: null,
+        copyText: "@oazped"
+      }
+    ];
+
+    const SPEED_PROFILE = { baseDelay: 58, pausePunct: 190, pauseLine: 290 };
+    const PAUSE_BETWEEN_COMETS_MS = 3000;
+    const COMET_SIDES = ["left", "top", "right", "bottom"];
+    let cometSideIndex = 0;
+
+    let runToken = 0;
+    let cometTimerId = null;
+    let animationStarted = false;
+
+    const cometsOverlay = document.getElementById("cometsOverlay");
+    const copyFeedback = document.getElementById("copyFeedback");
+    const avatarCircle = document.getElementById("avatarCircle");
+    const avatarPhoto = document.getElementById("avatarPhoto");
+
+    if (AVATAR_SRC && AVATAR_SRC.trim() !== "") {
+      avatarPhoto.onload = () => avatarCircle.classList.add("has-photo");
+      avatarPhoto.onerror = () => avatarCircle.classList.remove("has-photo");
+      avatarPhoto.src = AVATAR_SRC.trim();
+    }
+
+    function sleep(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === runToken), ms);
+      });
+    }
+
+    function spawnSingleCometAndWait(token) {
+      if (token !== runToken) return;
+
+      const comet = document.createElement("div");
+      comet.className = "comet";
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const side = COMET_SIDES[cometSideIndex % COMET_SIDES.length];
+      cometSideIndex += 1;
+
+      let startX = 0;
+      let startY = 0;
+      let endX = 0;
+      let endY = 0;
+
+      if (side === "left") {
+        startX = -210;
+        startY = Math.floor(vh * (0.1 + Math.random() * 0.72));
+        endX = vw + 240;
+        endY = Math.floor(vh * (0.12 + Math.random() * 0.76));
+      } else if (side === "top") {
+        startX = Math.floor(vw * (0.1 + Math.random() * 0.75));
+        startY = -160;
+        endX = Math.floor(vw * (0.15 + Math.random() * 0.78));
+        endY = vh + 240;
+      } else if (side === "right") {
+        startX = vw + 210;
+        startY = Math.floor(vh * (0.1 + Math.random() * 0.72));
+        endX = -240;
+        endY = Math.floor(vh * (0.12 + Math.random() * 0.76));
+      } else {
+        startX = Math.floor(vw * (0.1 + Math.random() * 0.75));
+        startY = vh + 160;
+        endX = Math.floor(vw * (0.15 + Math.random() * 0.78));
+        endY = -240;
+      }
+
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const duration = 4400 + Math.floor(Math.random() * 1200);
+
+      comet.style.left = `${startX}px`;
+      comet.style.top = `${startY}px`;
+      comet.style.width = `${165 + Math.floor(Math.random() * 65)}px`;
+      comet.style.setProperty("--angle", `${angleDeg.toFixed(1)}deg`);
+      comet.style.setProperty("--dx", `${Math.round(dx)}px`);
+      comet.style.setProperty("--dy", `${Math.round(dy)}px`);
+      comet.style.animation = `cometAcrossScreen ${duration}ms linear forwards`;
+
+      cometsOverlay.appendChild(comet);
+
+      cometTimerId = setTimeout(() => {
+        comet.remove();
+        if (token !== runToken) return;
+        cometTimerId = setTimeout(() => {
+          spawnSingleCometAndWait(token);
+        }, PAUSE_BETWEEN_COMETS_MS);
+      }, duration);
+    }
+
+    function startBackgroundAnimationsOnce(token) {
+      if (token !== runToken) return;
+      if (!animationStarted) {
+        animationStarted = true;
+        document.body.classList.add("running");
+        cometTimerId = setTimeout(() => {
+          spawnSingleCometAndWait(token);
+        }, PAUSE_BETWEEN_COMETS_MS);
+      }
+    }
+
+    async function typeTextIntoElement(el, fullText, token, linkSpec = null) {
+      el.innerHTML = "";
+      const textNode = document.createElement("span");
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+
+      el.appendChild(textNode);
+      el.appendChild(cursor);
+
+      for (let i = 0; i < fullText.length; i++) {
+        if (token !== runToken) return false;
+
+        startBackgroundAnimationsOnce(token);
+
+        const ch = fullText[i];
+        textNode.textContent += ch;
+
+        const jitter = Math.floor(Math.random() * (SPEED_PROFILE.baseDelay * 0.45));
+        let delay = SPEED_PROFILE.baseDelay + jitter;
+
+        if (ch === "\n") {
+          delay += SPEED_PROFILE.pauseLine;
+        } else if (/[.,:;—!?]/.test(ch)) {
+          delay += SPEED_PROFILE.pausePunct;
+        }
+
+        const ok = await sleep(delay, token);
+        if (!ok) return false;
+      }
+
+      cursor.remove();
+
+      if (linkSpec) {
+        el.innerHTML = "";
+        const prefixSpan = document.createElement("span");
+        prefixSpan.textContent = linkSpec.prefix;
+        el.appendChild(prefixSpan);
+
+        if (linkSpec.href) {
+          const a = document.createElement("a");
+          a.href = linkSpec.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = linkSpec.text;
+          el.appendChild(a);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "inline-copy";
+          btn.textContent = linkSpec.text;
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(linkSpec.copyText);
+              copyFeedback.textContent = `Скопировано: ${linkSpec.copyText}`;
+            } catch {
+              copyFeedback.textContent = `Контакт: ${linkSpec.copyText}`;
+            }
+          });
+          el.appendChild(btn);
+        }
+      }
+
+      return true;
+    }
+
+    async function runAllTyping(token) {
+      const left1 = document.getElementById("leftBlock1");
+      const left2 = document.getElementById("leftBlock2");
+      const right1 = document.getElementById("rightBlock1");
+      const right2 = document.getElementById("rightBlock2");
+      const linksContainer = document.getElementById("linksContainer");
+
+      left1.textContent = "";
+      left2.textContent = "";
+      right1.textContent = "";
+      right2.textContent = "";
+      linksContainer.innerHTML = "";
+      copyFeedback.textContent = "";
+
+      const linkRows = LINKS_DATA.map((item) => {
+        const row = document.createElement("div");
+        row.className = "typed-link-row";
+        linksContainer.appendChild(row);
+        return { row, item };
+      });
+
+      const leftTask = (async () => {
+        const ok1 = await typeTextIntoElement(left1, LEFT_BLOCKS[0], token);
+        if (!ok1) return;
+        await sleep(260, token);
+        await typeTextIntoElement(left2, LEFT_BLOCKS[1], token);
+      })();
+
+      const rightTask = (async () => {
+        await sleep(340, token);
+        if (token !== runToken) return;
+        const ok1 = await typeTextIntoElement(right1, RIGHT_BLOCKS[0], token);
+        if (!ok1) return;
+        await sleep(260, token);
+        await typeTextIntoElement(right2, RIGHT_BLOCKS[1], token);
+      })();
+
+      const centerLinksTask = (async () => {
+        await sleep(520, token);
+        for (const { row, item } of linkRows) {
+          if (token !== runToken) return;
+          const ok = await typeTextIntoElement(row, item.prefix + item.text, token, item);
+          if (!ok) return;
+          await sleep(180, token);
+        }
+      })();
+
+      await Promise.all([leftTask, rightTask, centerLinksTask]);
+    }
+
+    runAllTyping(runToken);
+  </script>
+</body>
+</html>
